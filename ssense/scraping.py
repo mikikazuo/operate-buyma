@@ -264,10 +264,26 @@ class SSenseScraper:
         return parse.urlparse(url).path.split("/", 4)[-1]
 
     def _extract_category(self, page: Page) -> list[str] | None:
-        """HTML内のスクリプトからカテゴリー（categorySeoKeyword）を抽出"""
+        """Next.jsのRSCペイロード（self.__next_f）からカテゴリー（categorySeoKeyword）を抽出"""
         try:
+            # Next.jsのチャンク分割（<script>タグ跨ぎ）による途中切れ・タグ混入を防ぐため、
+            # ブラウザ上で window.__next_f の文字列チャンクを結合してから検索する
+            rsc_payload = page.evaluate(
+                """() => (window.__next_f || [])
+                    .filter(chunk => Array.isArray(chunk) && typeof chunk[1] === 'string')
+                    .map(chunk => chunk[1])
+                    .join('')"""
+            )
+            if rsc_payload and (
+                match := re.search(r'"categorySeoKeyword"\s*:\s*"([a-z0-9-]+)"', rsc_payload)
+            ):
+                return [match.group(1)]
+
+            # フォールバック: HTMLから直接検索（正規のSEOキーワード形式のみ許可）
             content = page.content()
-            if match := re.search(r'\\?"categorySeoKeyword\\?"\s*:\s*\\?"([^"\\]+)', content):
+            if match := re.search(
+                r'\\?"categorySeoKeyword\\?"\s*:\s*\\?"([a-z0-9-]+)\\?"', content
+            ):
                 return [match.group(1)]
         except Exception:
             pass
@@ -505,10 +521,12 @@ if __name__ == "__main__":
         output_file = "women.json"
     else:
         category_urls = [
-            # "https://www.ssense.com/ja-jp/men/shoes",
-            # "https://www.ssense.com/ja-jp/men/accessories",
-            # "https://www.ssense.com/ja-jp/men/bags",
-            "https://www.ssense.com/ja-jp/men/tops"
+            #"https://www.ssense.com/ja-jp/men/jackets-coats",
+            #"https://www.ssense.com/ja-jp/men/sweaters",
+            #"https://www.ssense.com/ja-jp/men/jeans",
+            # "https://www.ssense.com/ja-jp/men/accessories"
+            "https://www.ssense.com/ja-jp/men/shoes",
+            "https://www.ssense.com/ja-jp/men/shirts",
         ]
         output_file = "men.json"
     # ────────────────────────────────────────────────────────────────────

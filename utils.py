@@ -12,7 +12,7 @@ translate_path = "json/twoFour_detail_dict.json"
 site = "ssense"
 
 # mikistyleかどうか
-is_mikistyle = is_women = True
+is_mikistyle = is_women = False
 
 
 # サイズがない場合の　特定ワード
@@ -61,18 +61,18 @@ if is_women:
     ]
 else:
     up_url = "https://www.buyma.com/my/sell/new?copy_id=103628319&tab=b"
-    # pass_category_list = [
-    #     "キャンドル",
-    #     "水着",
-    #     "サンダル",
-    #     "ハーフ・ショートパンツ",
-    #     "ポロシャツ",
-    #     "Tシャツ・カットソー",
-    # ]
     pass_category_list = [
-        "スウェット・トレーナー",
-        "ニット・セーター",
-        "アウター・ジャケット"
+        "キャンドル",
+        "水着",
+        "サンダル",
+        "ハーフ・ショートパンツ",
+        "ポロシャツ",
+        "Tシャツ・カットソー",
+    ]
+    pass_category_list = [
+        # "スウェット・トレーナー",
+        # "ニット・セーター",
+        # "アウター・ジャケット"
     ]
 
 # 除外ブランド（小文字で登録）
